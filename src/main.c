@@ -52,9 +52,26 @@ int main() {
 	printf("Waiting for a client to connect...\n");
 	client_addr_len = sizeof(client_addr);
 	
-	accept(server_fd, (struct sockaddr *) &client_addr, &client_addr_len);
+	int client_fd = accept(server_fd, (struct sockaddr *) &client_addr, &client_addr_len);
+	if(client_fd == -1){
+		printf("Connection Failed: %s \n", strerror(errno));
+		return 1;
+	}
 	printf("Client connected\n");
 	
+	// prepare 200 ok response
+	printf("Sending 200 OK response...\n");
+
+	char ok[] = "HTTP/1.1 200 OK\r\n\r\n";
+	int sent = send(client_fd, ok, sizeof(ok) - 1, 0);
+
+	if(sent == -1){
+		printf("Response failed to send: %s\n", strerror(errno));
+		return 1;
+	}
+	printf("Response sent successfully\n");
+
+	close(client_fd);
 	close(server_fd);
 
 	return 0;
