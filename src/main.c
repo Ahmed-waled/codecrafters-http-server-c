@@ -6,6 +6,7 @@
 #include <string.h>
 #include <errno.h>
 #include <unistd.h>
+#include "HTTPResponse.h"
 
 int task1_htmlResponse(int client_fd, int response_code);
 int task2_extractUrlPath(int client_fd);
@@ -62,17 +63,11 @@ int main() {
 	}
 	printf("Client connected\n");
 	
-	// prepare 200 ok response
-	// if(task1_htmlResponse(client_fd, 200) == -1){
-	// 	return 1;
-	// }
-
-	// extract URL path
-	// while(1){
-	if(task2_extractUrlPath(client_fd) == -1){
+	int check = send_response(client_fd);
+	if(check == -1){
+		printf("An error Occured while sending response with error: %s\n", strerror(errno));
 		return 1;
 	}
-	// }
 
 	close(client_fd);
 	close(server_fd);
@@ -80,64 +75,64 @@ int main() {
 	return 0;
 }
 
-int task1_htmlResponse(int client_fd, int response_code){
-	printf("Sending HTTP response with %d code...\n", response_code);
+// int task1_htmlResponse(int client_fd, int response_code){
+// 	printf("Sending HTTP response with %d code...\n", response_code);
 
-	char *response;
-	switch (response_code)
-	{
-	case 200:
-		response = "HTTP/1.1 200 OK\r\n\r\n";
-		break;
-	case 404:
-		response = "HTTP/1.1 404 Not Found\r\n\r\n";
-		break;
-	default:
-		printf("No such response code exists: %d\n", response_code);
-		return -1;
-	}
+// 	char *response;
+// 	switch (response_code)
+// 	{
+// 	case 200:
+// 		response = "HTTP/1.1 200 OK\r\n\r\n";
+// 		break;
+// 	case 404:
+// 		response = "HTTP/1.1 404 Not Found\r\n\r\n";
+// 		break;
+// 	default:
+// 		printf("No such response code exists: %d\n", response_code);
+// 		return -1;
+// 	}
 
-	printf("Respons before sent: %s\n, size sent: %d", response, strlen(response));
-	int sent = send(client_fd, response, strlen(response), 0);
+// 	printf("Respons before sent: %s\n, size sent: %d", response, strlen(response));
+// 	int sent = send(client_fd, response, strlen(response), 0);
 
-	if(sent == -1){
-		printf("Response failed to send: %s\n", strerror(errno));
-		return -1;
-	}
-	printf("Response sent successfully\n");
-	return 0;
-}
+// 	if(sent == -1){
+// 		printf("Response failed to send: %s\n", strerror(errno));
+// 		return -1;
+// 	}
+// 	printf("Response sent successfully\n");
+// 	return 0;
+// }
 
-int task2_extractUrlPath(int client_fd){
-	printf("Starting task 2, fetching URL...");
+// int task2_extractUrlPath(int client_fd){
+// 	printf("Starting task 2, fetching URL...");
 
-	char response[1024];
-	int response_length = recv(client_fd, &response, 1024, 0);
+// 	char response[1024];
+// 	int response_length = recv(client_fd, &response, 1024, 0);
 
-	printf("Response back: %s with length: %d\n", response, response_length);
+// 	printf("Response back: %s with length: %d\n", response, response_length);
 	
-	// char 
-	char *url_p = strchr(response, '/');
-	url_p++;
-	printf("url_p: %p\n", url_p);
+// 	// char 
+// 	char *url_p = strchr(response, '/');
+// 	url_p++;
+// 	printf("url_p: %p\n", url_p);
 	
-	char *url_p2 = strchr(url_p, ' ');
-	printf("url_p2: %p\n", url_p2);
+// 	char *url_p2 = strchr(url_p, ' ');
+// 	printf("url_p2: %p\n", url_p2);
 
-	int length = url_p2 - url_p;
-	printf("Length: %d\n", url_p2 - url_p);
+// 	int length = url_p2 - url_p;
+// 	printf("Length: %d\n", url_p2 - url_p);
 
-	char URL[length + 1];  // +1 for null terminator
-	strncpy(URL, url_p, length);
-	URL[length] = '\0';    // Manually null-terminate
+// 	char URL[length + 1];  // +1 for null terminator
+// 	strncpy(URL, url_p, length);
+// 	URL[length] = '\0';    // Manually null-terminate
 	
-	printf("URL fetched is: %s, with length: %d\n", URL, strlen(URL));
+// 	printf("URL fetched is: %s, with length: %d\n", URL, strlen(URL));
 
-	if(strlen(URL) > 1){
-		// printf("The URL fetched doesn't exist: %s\n", strerror(errno));
-		return task1_htmlResponse(client_fd, 404);
-		// return -1;
-	}
-	return task1_htmlResponse(client_fd, 200);
+// 	if(strlen(URL) > 1){
+// 		// printf("The URL fetched doesn't exist: %s\n", strerror(errno));
+// 		return task1_htmlResponse(client_fd, 404);
+// 		// return -1;
+// 	}
+// 	return task1_htmlResponse(client_fd, 200);
 
-}
+// }
